@@ -107,8 +107,11 @@ body.opening{overflow:hidden}
 @media(min-width:1000px){.rooms{grid-template-columns:minmax(0,1.35fr) minmax(340px,1fr);gap:var(--s6)}.map{position:sticky;top:104px}}
 .map{position:relative}.map svg{width:100%;height:auto;overflow:visible}
 .map .room{cursor:pointer;transition:fill-opacity .3s}.map .room:hover,.map .room.on{fill-opacity:1}
-.map .way{fill:none;stroke:var(--pink);stroke-width:1.6;stroke-dasharray:4 4;stroke-linecap:round;animation:walk 1.6s linear infinite}
-@keyframes walk{to{stroke-dashoffset:-16}}
+.map .way{fill:none;stroke:var(--pink);stroke-width:.738;stroke-dasharray:1.845 2.46;animation:walk 1.6s linear infinite}
+/* line weights below are the printed map's */
+.map .drop{stroke-dasharray:1.845 2.46}
+@media(max-width:700px){.map svg [stroke-width="0.615"]{stroke-width:.83px}.map .drop{stroke-width:.58px}.map svg [stroke-width="0.492"]{stroke-width:.66px}.map .way{stroke-width:1px}}
+@keyframes walk{to{stroke-dashoffset:-17.22}}
 .pin{position:absolute;translate:-50% -88%;width:13%;min-width:48px;min-height:48px;display:grid;place-items:end center;transition:scale .4s var(--spring)}
 .pin img{width:100%;max-height:92px;object-fit:contain;animation:bob 3s ease-in-out infinite alternate}
 .pin:hover,.pin.on{scale:1.25;z-index:2}

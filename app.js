@@ -112,10 +112,10 @@ function rooms(){
   wash(2);
   const cur=P.find(p=>!seen.has(p.n)),now=cur||P[0];
   const fills={};D.house.forEach((e,i)=>{const m=e.match(/fill="#(C8B6EE|F3E2A0|E9A3BE|A3C6EA)"/);if(m)fills[i]=m[1]});
-  let pinkN=0;const svg=D.house.map((e,i)=>{if(!fills[i])return e;const r=fills[i]==='C8B6EE'?'dragon':fills[i]==='F3E2A0'?'cat':fills[i]==='A3C6EA'?'rabbit':(pinkN++?'pig':'tiger');return e.replace('/>',` class="room" data-room="${r}"/>`)}).join('');
+  let pinkN=0;const svg=D.house.map((e,i)=>{if(!fills[i])return e.includes('M716.368')?'':e.replace('stroke-width="0.4305"','class="drop" $&');const r=fills[i]==='C8B6EE'?'dragon':fills[i]==='F3E2A0'?'cat':fills[i]==='A3C6EA'?'rabbit':(pinkN++?'pig':'tiger');return e.replace('/>',` class="room" data-room="${r}"/>`)}).join('');
   const vb=[415,222,312,320],way='M554 500L586.600 516L610 497L633 482L603.600 448V420L577.400 330';
   const c=ROOMS[now.room].pin;
-  main.innerHTML=sheet(`<div class="pad rooms"><div class="map"><svg viewBox="${vb.join(' ')}" fill="none" aria-hidden="true">${svg}<path d="M716.370 348.500V456.800" stroke="#6F9BCF" stroke-width=".615"/><path class="way" d="${way}"/><circle class="you" cx="${c[0]}" cy="${c[1]+4}" r="9" stroke="#C22A67" stroke-width="1.500"/></svg>
+  main.innerHTML=sheet(`<div class="pad rooms"><div class="map"><svg viewBox="${vb.join(' ')}" fill="none" aria-hidden="true">${svg}<path class="drop" d="M716.370 348.500V456.800" stroke="#6F9BCF" stroke-width="0.4305"/><path class="way" d="${way}"/><circle class="you" cx="${c[0]}" cy="${c[1]+4}" r="9" stroke="#C22A67" stroke-width=".738"/></svg>
   ${order.map(r=>{const R=ROOMS[r];const tag=innerWidth<=700?'span':'button';return`<${tag} class="pin" ${tag==='span'?'aria-hidden="true"':''} data-room="${r}" aria-label="Show the ${R.name} room, ${R.room}" style="left:${(R.pin[0]-vb[0])/vb[2]*100}%;top:${(R.pin[1]+4-vb[1])/vb[3]*100}%"><img src="${P[R.face].face}" alt=""></${tag}>`}).join('')}</div>
   <div><h1>${head('Room by','Room by room',1.6)}</h1><p style="margin:24px 0">Follow the dashed line from the living room up to the loft. ${seen.size?`You have met ${seen.size} of 8.`:'There are eight artworks to meet.'}</p>
   <div class="row"><a class="btn main" href="#/piece/${now.n}">${!cur?'Walk again':seen.size?`Continue to ${pad(now.n)}`:'Start at 01'}</a>${seen.size?'<button class="btn" id="over">Start over</button>':''}</div>
