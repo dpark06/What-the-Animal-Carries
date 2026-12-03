@@ -171,7 +171,7 @@ function piece(n){
   pb.onclick=toggle;dk.onclick=()=>{toggle();if(on)main.querySelector('.player').scrollIntoView({behavior:calm.matches?'auto':'smooth',block:'center'})};
   rg.oninput=()=>{t=rg.value/1000*dur;if(audio)audio.currentTime=t;draw()};
   (async()=>{for(const x of['mp3','m4a','wav']){try{const u=`audio/piece-${n}.${x}`;const r=await fetch(u,{method:'HEAD'});if(gone)return;if(r.ok&&/audio/.test(r.headers.get('content-type')||'')){const a=new Audio(u);a.preload='metadata';a.onloadedmetadata=()=>{dur=a.duration;draw()};a.onended=()=>{t=0;state(false)};audio=a;t=0;return}}catch{}}
-    if(!gone){note.hidden=false;note.textContent='The recording is coming soon. For now, play lights up the words so you can read along.'}})();
+  })();
   draw();
   return()=>{gone=true;on=false;cancelAnimationFrame(raf);audio&&audio.pause();document.body.classList.remove('hasdock')};
 }

@@ -96,8 +96,6 @@ body.opening{overflow:hidden}
 .works{display:grid;gap:var(--s5) var(--s3);grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));margin-top:var(--s5)}
 .work{display:block;text-decoration:none;font-size:var(--f-s)}
 .crop{position:relative;padding:8px;border:1px solid var(--line)}
-.crop::before,.crop::after{content:"";position:absolute;inset:-12px 0;border:solid var(--line);border-width:0 1px;clip-path:polygon(0 0,100% 0,100% 10px,0 10px,0 calc(100% - 10px),100% calc(100% - 10px),100% 100%,0 100%,0 0);pointer-events:none}
-.crop::after{inset:0 -12px;border-width:1px 0;clip-path:polygon(0 0,10px 0,10px 100%,calc(100% - 10px) 100%,calc(100% - 10px) 0,100% 0,100% 100%,0 100%)}
 .work .crop{height:300px;display:grid;place-items:center;background:var(--glass);overflow:visible}
 .work .crop>img:not(.peek){max-width:100%;max-height:282px;width:auto;height:auto;transition:opacity .3s}
 .work .peek{position:absolute;right:-6px;bottom:-14px;width:84px;height:84px;object-fit:contain;transform:scale(0);transition:transform .5s var(--spring)}

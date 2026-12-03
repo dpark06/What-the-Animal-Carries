@@ -81,7 +81,8 @@ export async function open(p,done){
     x.font='400 24px MaruBuri, serif';x.fillText(p.label[0][1].split(',')[0]+', '+p.label[1][1],52,by+38);
   }
   let had=null;
-  function loop(){if(closed||shot)return;const q=src();if(q&&lm)find(q);draw();const ok=faces.length>0;if(ok!==had&&!counting){had=ok;msg(ok?'':still?'No face found in this photo. Try one where you look at the camera.':'Looking for your face');const s=$('.shut');if(s)s.disabled=!ok;if(!ok&&still&&performance.now()-t0>800&&!btns.querySelector('.again')){const b=document.createElement('button');b.className='btn again';b.textContent='Choose another photo';b.onclick=pick;btns.append(b)}}
+  function loop(){if(closed||shot)return;const q=src();if(q&&lm)find(q);draw();const ok=faces.length>0;if(ok!==had&&!counting){had=ok;msg(ok?'':still?'No face found in this photo. Try one where you look at the camera.':'Looking for your face');const s=$('.shut');if(s)s.disabled=!ok;}
+    if(!ok&&still&&performance.now()-seenAt>800&&performance.now()-t0>800&&!btns.querySelector('.again')){const b=document.createElement('button');b.className='btn again';b.textContent='Choose another photo';b.onclick=pick;btns.append(b)}
     raf=requestAnimationFrame(loop)}
   const t0=performance.now();
   async function take(){
