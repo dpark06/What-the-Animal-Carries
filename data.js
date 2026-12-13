@@ -44,7 +44,7 @@ export default {
    "art": "assets/art1.webp",
    "w": 756,
    "h": 1080,
-   "face": "assets/face-01-tiger.webp",
+   "face": "assets/face-01-tiger.svg",
    "fw": 1439,
    "fh": 1342,
    "at": [
@@ -105,7 +105,7 @@ export default {
    "art": "assets/art2.webp",
    "w": 1060,
    "h": 637,
-   "face": "assets/face-02-tiger-box.webp",
+   "face": "assets/face-02-tiger-box.svg",
    "fw": 1521,
    "fh": 1536,
    "at": [
@@ -166,7 +166,7 @@ export default {
    "art": "assets/art3.webp",
    "w": 1060,
    "h": 722,
-   "face": "assets/face-03-rabbit.webp",
+   "face": "assets/face-03-rabbit.svg",
    "fw": 915,
    "fh": 1783,
    "at": [
@@ -227,7 +227,7 @@ export default {
    "art": "assets/art4.webp",
    "w": 871,
    "h": 1080,
-   "face": "assets/face-04-bunny.webp",
+   "face": "assets/face-04-bunny.svg",
    "fw": 979,
    "fh": 1038,
    "at": [
@@ -288,7 +288,7 @@ export default {
    "art": "assets/art5.webp",
    "w": 766,
    "h": 1080,
-   "face": "assets/face-05-cat.webp",
+   "face": "assets/face-05-cat.svg",
    "fw": 1162,
    "fh": 1351,
    "at": [
@@ -349,7 +349,7 @@ export default {
    "art": "assets/art6.webp",
    "w": 744,
    "h": 1080,
-   "face": "assets/face-06-dragon.webp",
+   "face": "assets/face-06-dragon.svg",
    "fw": 1597,
    "fh": 1267,
    "at": [
@@ -410,7 +410,7 @@ export default {
    "art": "assets/art7.webp",
    "w": 732,
    "h": 1080,
-   "face": "assets/face-07-dragon.webp",
+   "face": "assets/face-07-dragon.svg",
    "fw": 1145,
    "fh": 1075,
    "at": [
@@ -471,7 +471,7 @@ export default {
    "art": "assets/art8.webp",
    "w": 790,
    "h": 1080,
-   "face": "assets/face-08-pig.webp",
+   "face": "assets/face-08-pig.svg",
    "fw": 1575,
    "fh": 1541,
    "at": [
