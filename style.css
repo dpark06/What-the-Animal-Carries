@@ -28,6 +28,7 @@ svg.dough{overflow:visible;max-width:100%;height:auto}
 @keyframes drift{to{translate:7vmax 5vmax}}
 /* frame */
 .top{position:fixed;z-index:20;left:var(--edge);right:var(--edge);top:var(--edge);height:56px;display:flex;align-items:stretch;justify-content:space-between;background:#fff;border:1px solid var(--line);font-size:var(--f-s)}
+.top::before{content:"";position:absolute;left:-1px;right:-1px;bottom:100%;height:calc(var(--edge) + 1px);background:#fff;pointer-events:none}
 .top a{display:flex;align-items:center;padding:0 var(--s2);text-decoration:none;min-width:44px}
 .top nav{display:flex}.top nav a{border-left:1px solid var(--line)}
 .top a:hover{background:rgba(233,163,190,.28)}
