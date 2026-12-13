@@ -71,7 +71,7 @@ body.opening{overflow:hidden}
 .ow{position:absolute;inset:0;margin:auto;width:min(84vw,72vh)}
 .ow{aspect-ratio:1;height:auto}.ow svg,.fadewheel svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.fadewheel{position:absolute;inset:0}svg text{text-rendering:geometricPrecision}.wheel text{font-size:8px}.order{pointer-events:none}.order a{pointer-events:auto}
 .obg{position:absolute;inset:0;clip-path:circle(0)}
-.oface{position:absolute;left:50%;top:50%}
+.oface{position:absolute;margin:0;overflow:visible}
 .oskip{position:absolute;right:calc(var(--edge) + 12px);bottom:calc(var(--edge) + 12px)}
 .disc text{font-size:8px}.spiral text{font-size:9.6px;fill:#5C5C5C;paint-order:stroke;stroke:#fff;stroke-opacity:.8;stroke-width:3.500px;stroke-linejoin:round}.spiral .stopname,.spiral .edge{fill:#C22A67}.spiral .river{fill:#2F74C0}.spiral .stopname{font-weight:600}.spiral .edge{font-weight:600;font-size:9px}
 .spiral a:hover .stopname{text-decoration:underline}.spiral a:focus-visible{outline:none}.spiral a:focus-visible rect{stroke:#000;stroke-width:1.5}
@@ -189,5 +189,5 @@ dialog.cam::backdrop{background:rgba(255,255,255,.94)}
 @media(max-width:700px){.pin{pointer-events:none}}
 @media(max-width:380px){.top nav a{font-size:13px}.top .name{flex-basis:96px;padding:0 8px;font-size:12px}}
 .walk{position:fixed;inset:0;z-index:70;overflow:hidden;background:#fff;opacity:0}.walk .wash{position:absolute;z-index:0}
-.walk svg,.walk .wh{position:absolute;left:50%;top:50%}.walk svg{will-change:transform}.walk svg{width:min(96vmin,900px);aspect-ratio:1;translate:-50% -50%;transform-origin:50% 50%;overflow:visible}
-.walk text{font-size:9px;fill:#5C5C5C}.walk .fest{fill:#C22A67}.walk .wl{transform:scale(0)}.walk .wh{transform:scale(0)}.walk .wc{position:absolute;inset:0;clip-path:circle(0)}
+.walk .wr,.walk .wl{position:absolute;left:50%;top:50%}.walk .wr,.walk .wl{will-change:transform}.walk .wh{position:absolute;margin:0;overflow:visible}.walk .wr,.walk .wl{width:min(96vmin,900px);aspect-ratio:1;translate:-50% -50%;transform-origin:50% 50%;overflow:visible}
+.walk text{font-size:9px;fill:#5C5C5C}.walk .fest{fill:#C22A67}.walk .wl{transform:scale(0)}.walk .wc{position:absolute;inset:0;clip-path:circle(0)}

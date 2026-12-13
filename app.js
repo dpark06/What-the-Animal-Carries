@@ -9,6 +9,12 @@ const ROOMS={
  pig:{name:'Pig',room:'upstairs loft',pin:[577.4,323],face:7,c:'#E9A3BE'}};
 const order=Object.keys(ROOMS),P=D.pieces;
 const raw=f=>f.replace(/\.svg$/,'.webp');
+// Inline vector faces: the SVG markup goes into the page, and zooms animate its box size, so the browser redraws the paths sharp at every frame.
+const SVGS=new Map();
+const vec=url=>{if(!SVGS.has(url))SVGS.set(url,fetch(url).then(r=>r.text()).then(t=>new DOMParser().parseFromString(t,'image/svg+xml').documentElement));
+  return SVGS.get(url).then(d=>{const s=document.importNode(d,true);s.removeAttribute('width');s.removeAttribute('height');s.setAttribute('aria-hidden','true');s.setAttribute('focusable','false');return s})};
+// keyframes given as {x,y (translate px), sx, sy (scale about u,v)} on a w x h box centred at cx,cy -> left/top/width/height keyframes
+const boxKF=(cx,cy,w,h,u,v,kf)=>kf.map(({x=0,y=0,s=1,sx=s,sy=s,...r})=>{const ox=cx-w/2+u*w+x,oy=cy-h/2+v*h+y;return{...r,left:ox-u*w*sx+'px',top:oy-v*h*sy+'px',width:w*sx+'px',height:h*sy+'px'}});
 const seen=new Set(JSON.parse(localStorage.getItem('wac-seen')||'[]'));
 const save=()=>localStorage.setItem('wac-seen',JSON.stringify([...seen]));
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -70,23 +76,22 @@ async function playIntro(hero){
   const finish=anim=>{off=true;o.remove();document.body.classList.remove('opening');stopIntro=null;hero.classList.remove('wait');hero.classList.toggle('intro',anim)};
   stopIntro=()=>finish(false);o.querySelector('.oskip').onclick=()=>{stopIntro();hero.querySelector('.go a').focus()};
   try{
-    await Promise.all(SHOW.map(([k])=>{const i=new Image;i.src=P[k].face;return i.decode().catch(()=>{})}));if(off)return;
+    const faces=await Promise.all(SHOW.map(([k])=>vec(P[k].face).catch(()=>null)));if(off)return;
     const w=o.querySelector('.ow');
     const ease='cubic-bezier(.45,0,.55,1)';
     w.animate([{opacity:0},{opacity:1}],{duration:350,fill:'forwards'});
     w.querySelector('.wheel').animate([{transform:'rotate(0deg)'},{transform:'rotate(1440deg)'}],{duration:2600,easing:'cubic-bezier(.5,0,.75,.6)',fill:'forwards'});
     w.animate([{transform:'scale(1)',easing:'linear'},{transform:'scale(1)',offset:.66,easing:ease},{transform:'scale(.015)'}],{duration:2600,fill:'forwards'});
     await W(2540);w.remove();
-    for(const[k,col,u,v]of SHOW){
+    for(const[i,[k,col,u,v]]of SHOW.entries()){
       const p=P[k],q=p.fw/p.fh,m=Math.min(innerWidth*.62,innerHeight*.52),Wd=q>1?m:m*q,H=Wd/q;
       const b=document.createElement('div');b.className='obg';b.style.background=col;
-      const im=document.createElement('img');im.src=p.face;im.alt='';im.className='oface';
-      Object.assign(im.style,{width:Wd+'px',height:H+'px',marginLeft:-Wd/2+'px',marginTop:-H/2+'px',transformOrigin:`${u*100}% ${v*100}%`});
-      const dx=(.5-u)*Wd,dy=(.5-v)*H;o.insertBefore(b,o.lastChild);o.insertBefore(im,o.lastChild);
-      const c=`translate(${dx}px,${dy}px)`;
-      im.animate([{transform:`${c} scale(0)`},{transform:`translate(0,0) scale(1.12,.9)`,offset:.55},{transform:'translate(0,0) scale(.95,1.06)',offset:.78},{transform:'none'}],{duration:560,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
+      let im=faces[i]||Object.assign(new Image,{src:raw(p.face),alt:''});im.classList.add('oface');
+      const cx=o.clientWidth/2,cy=o.clientHeight/2,dx=(.5-u)*Wd,dy=(.5-v)*H,K=kf=>boxKF(cx,cy,Wd,H,u,v,kf);
+      Object.assign(im.style,K([{}])[0]);o.insertBefore(b,o.lastChild);o.insertBefore(im,o.lastChild);
+      im.animate(K([{x:dx,y:dy,s:0},{sx:1.12,sy:.9,offset:.55},{sx:.95,sy:1.06,offset:.78},{}]),{duration:560,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
       await W(640);
-      const z=im.animate([{transform:'none'},{transform:'scale(.82)',offset:.2},{transform:`${c} scale(26)`}],{duration:760,easing:'cubic-bezier(.7,0,.9,.5)',fill:'forwards'});
+      const z=im.animate(K([{},{s:.82,offset:.2},{x:dx,y:dy,s:26}]),{duration:760,easing:'cubic-bezier(.7,0,.9,.5)',fill:'forwards'});
       b.animate([{clipPath:'circle(0 at 50% 50%)',offset:0},{clipPath:'circle(0 at 50% 50%)',offset:.45},{clipPath:'circle(110% at 50% 50%)'}],{duration:800,easing:'ease-in',fill:'forwards'});
       im.animate([{opacity:1},{opacity:1,offset:.75},{opacity:0}],{duration:820,fill:'forwards'});
       await W(800);z.cancel();im.remove();o.style.background=col;b.remove();
@@ -201,9 +206,10 @@ async function walkTo(n){
   const vb='viewBox="148 380 196 196" fill="none"';
   const o=document.createElement('div');o.className='walk';o.setAttribute('aria-hidden','true');
   const q=p.fw/p.fh,b=Math.max(.7*Math.min(innerWidth,innerHeight),300)*.46,w=q>1?b:b*q,h=w/q,[u,v]=SPOT[n-1];
-  o.innerHTML=`<div class="wash"><i></i><i></i><i></i><i></i></div><svg class="wr" ${vb}>${ring}${D.dates.nums.map(([t,x,y])=>`<text x="${x}" y="${y}" text-anchor="middle" class="${['6','7','20'].includes(t)?'fest':''}">${t}</text>`).join('')}</svg><svg class="wl" ${vb}>${lan}</svg><div class="wc" style="background:${FILL[n-1]}"></div><img class="wh" src="${p.face}" alt="" style="width:${w}px;height:${h}px;margin:${-h/2}px 0 0 ${-w/2}px;transform-origin:${u*100}% ${v*100}%">`;
-  document.body.append(o);const $=s=>o.querySelector(s),r=$('.wr'),l=$('.wl'),hd=$('.wh');
-  await Promise.race([hd.decode().catch(()=>{}),new Promise(z=>setTimeout(z,900))]);
+  o.innerHTML=`<div class="wash"><i></i><i></i><i></i><i></i></div><svg class="wr" ${vb}>${ring}${D.dates.nums.map(([t,x,y])=>`<text x="${x}" y="${y}" text-anchor="middle" class="${['6','7','20'].includes(t)?'fest':''}">${t}</text>`).join('')}</svg><svg class="wl" ${vb}>${lan}</svg><div class="wc" style="background:${FILL[n-1]}"></div>`;
+  document.body.append(o);const $=s=>o.querySelector(s),r=$('.wr'),l=$('.wl');
+  const hd=await Promise.race([vec(p.face),new Promise(z=>setTimeout(z,900))]).catch(()=>null)||Object.assign(new Image,{src:raw(p.face),alt:''});hd.classList.add('wh');o.append(hd);
+  const K=kf=>boxKF(o.clientWidth/2,o.clientHeight/2,w,h,u,v,kf);Object.assign(hd.style,K([{s:0}])[0]);
   const W=ms=>new Promise(z=>setTimeout(z,ms)),io='cubic-bezier(.45,0,.4,1)';
   o.animate([{opacity:0},{opacity:1}],{duration:260,fill:'forwards'});
   r.animate([{transform:'scale(.15) rotate(-360deg)'},{transform:'scale(1) rotate(0deg)',offset:.5,easing:'cubic-bezier(.6,0,.9,.6)'},{transform:'scale(4.5) rotate(120deg)'}],{duration:2500,easing:'cubic-bezier(.2,.6,.2,1)',fill:'forwards'});
@@ -211,9 +217,9 @@ async function walkTo(n){
   await W(850);
   l.animate([{transform:'scale(1)'},{transform:'scale(1.12)',offset:.5},{transform:'scale(0)'}],{duration:360,easing:io,fill:'forwards'});
   await W(230);
-  hd.animate([{transform:'scale(0)'},{transform:'scale(1.12)',offset:.6},{transform:'scale(1)'}],{duration:480,easing:io,fill:'forwards'});
+  hd.animate(K([{s:0},{s:1.12,offset:.6},{}]),{duration:480,easing:io,fill:'forwards'});
   await W(650);
-  hd.animate([{transform:'scale(1)'},{transform:`translate(${(.5-u)*w}px,${(.5-v)*h}px) scale(26)`}],{duration:680,easing:'cubic-bezier(.7,0,.9,.5)',fill:'forwards'});
+  hd.animate(K([{},{x:(.5-u)*w,y:(.5-v)*h,s:26}]),{duration:680,easing:'cubic-bezier(.7,0,.9,.5)',fill:'forwards'});
   hd.animate([{opacity:1},{opacity:1,offset:.75},{opacity:0}],{duration:720,fill:'forwards'});
   $('.wc').animate([{clipPath:'circle(0 at 50% 50%)'},{clipPath:'circle(0 at 50% 50%)',offset:.5},{clipPath:'circle(110% at 50% 50%)'}],{duration:720,easing:'ease-in',fill:'forwards'});
   await W(740);
