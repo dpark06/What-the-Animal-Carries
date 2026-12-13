@@ -15,6 +15,8 @@ const vec=url=>{if(!SVGS.has(url))SVGS.set(url,fetch(url).then(r=>r.text()).then
   return SVGS.get(url).then(d=>{const s=document.importNode(d,true);s.removeAttribute('width');s.removeAttribute('height');s.setAttribute('aria-hidden','true');s.setAttribute('focusable','false');return s})};
 // keyframes given as {x,y (translate px), sx, sy (scale about u,v)} on a w x h box centred at cx,cy -> left/top/width/height keyframes
 const boxKF=(cx,cy,w,h,u,v,kf)=>kf.map(({x=0,y=0,s=1,sx=s,sy=s,...r})=>{const ox=cx-w/2+u*w+x,oy=cy-h/2+v*h+y;return{...r,left:ox-u*w*sx+'px',top:oy-v*h*sy+'px',width:w*sx+'px',height:h*sy+'px'}});
+const preloadFaces=()=>P.forEach(x=>vec(x.face).catch(()=>{}));
+addEventListener('load',()=>(window.requestIdleCallback||setTimeout)(preloadFaces,{timeout:3000}));
 const seen=new Set(JSON.parse(localStorage.getItem('wac-seen')||'[]'));
 const save=()=>localStorage.setItem('wac-seen',JSON.stringify([...seen]));
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -208,15 +210,17 @@ async function walkTo(n){
   const q=p.fw/p.fh,b=Math.max(.7*Math.min(innerWidth,innerHeight),300)*.46,w=q>1?b:b*q,h=w/q,[u,v]=SPOT[n-1];
   o.innerHTML=`<div class="wash"><i></i><i></i><i></i><i></i></div><svg class="wr" ${vb}>${ring}${D.dates.nums.map(([t,x,y])=>`<text x="${x}" y="${y}" text-anchor="middle" class="${['6','7','20'].includes(t)?'fest':''}">${t}</text>`).join('')}</svg><svg class="wl" ${vb}>${lan}</svg><div class="wc" style="background:${FILL[n-1]}"></div>`;
   document.body.append(o);const $=s=>o.querySelector(s),r=$('.wr'),l=$('.wl');
-  const hd=await Promise.race([vec(p.face),new Promise(z=>setTimeout(z,900))]).catch(()=>null)||Object.assign(new Image,{src:raw(p.face),alt:''});hd.classList.add('wh');o.append(hd);
-  const K=kf=>boxKF(o.clientWidth/2,o.clientHeight/2,w,h,u,v,kf);Object.assign(hd.style,K([{s:0}])[0]);
+  const faceP=vec(p.face).catch(()=>null),K=kf=>boxKF(o.clientWidth/2,o.clientHeight/2,w,h,u,v,kf);let hd=null;
   const W=ms=>new Promise(z=>setTimeout(z,ms)),io='cubic-bezier(.45,0,.4,1)';
   o.animate([{opacity:0},{opacity:1}],{duration:260,fill:'forwards'});
   r.animate([{transform:'scale(.15) rotate(-360deg)'},{transform:'scale(1) rotate(0deg)',offset:.5,easing:'cubic-bezier(.6,0,.9,.6)'},{transform:'scale(4.5) rotate(120deg)'}],{duration:2500,easing:'cubic-bezier(.2,.6,.2,1)',fill:'forwards'});
   l.animate([{transform:'scale(0)'},{transform:'scale(1)'}],{duration:700,easing:'cubic-bezier(.34,1.3,.64,1)',fill:'forwards'});
   await W(850);
+  // wait for this piece's own vector face; only if it never arrives fall back to its original image
+  hd=await Promise.race([faceP,W(4000)])||await new Promise(z=>{const i=Object.assign(new Image,{src:raw(p.face),alt:''});i.decode().then(()=>z(i),()=>z(i))});
   l.animate([{transform:'scale(1)'},{transform:'scale(1.12)',offset:.5},{transform:'scale(0)'}],{duration:360,easing:io,fill:'forwards'});
   await W(230);
+  hd.classList.add('wh');Object.assign(hd.style,K([{s:0}])[0]);o.append(hd);
   hd.animate(K([{s:0},{s:1.12,offset:.6},{}]),{duration:480,easing:io,fill:'forwards'});
   await W(650);
   hd.animate(K([{},{x:(.5-u)*w,y:(.5-v)*h,s:26}]),{duration:680,easing:'cubic-bezier(.7,0,.9,.5)',fill:'forwards'});
