@@ -26,7 +26,7 @@ export async function open(p,done){
   const pick=()=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{if(!i.files[0])return;stop();$('.big')?.remove();const u=URL.createObjectURL(i.files[0]);try{still=await img(u)}catch{big('That file did not open','Try a photo saved as JPG or PNG.',[['Choose another photo',pick,1]]);return}faces=[];await begin()};i.click()};
   const ready=ok=>{btns.innerHTML='';const s=document.createElement('button');s.className='shut';s.setAttribute('aria-label','Take the picture');s.disabled=!ok;s.onclick=take;btns.append(s)};
   ready(false);
-  try{face=await img(p.face)}catch{big('The face did not load','Check your connection and try again.',[['Close',end,1]]);return}
+  try{face=await img(p.face.replace(/\.svg$/,'.webp'))}catch{big('The face did not load','Check your connection and try again.',[['Close',end,1]]);return}
   if(closed)return;
   async function camera(){
     $('.big')?.remove();still=null;faces=[];msg('Turning the camera on');

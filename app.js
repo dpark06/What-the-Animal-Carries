@@ -8,6 +8,7 @@ const ROOMS={
  dragon:{name:'Dragon',room:'family room',pin:[603.6,443],face:5,c:'#C8B6EE'},
  pig:{name:'Pig',room:'upstairs loft',pin:[577.4,323],face:7,c:'#E9A3BE'}};
 const order=Object.keys(ROOMS),P=D.pieces;
+const raw=f=>f.replace(/\.svg$/,'.webp');
 const seen=new Set(JSON.parse(localStorage.getItem('wac-seen')||'[]'));
 const save=()=>localStorage.setItem('wac-seen',JSON.stringify([...seen]));
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -117,7 +118,7 @@ function rooms(){
   const vb=[415,222,312,320],way='M554 500L586.600 516L610 497L633 482L603.600 448V420L577.400 330';
   const c=ROOMS[now.room].pin;
   main.innerHTML=sheet(`<div class="pad rooms"><div class="map"><svg viewBox="${vb.join(' ')}" fill="none" aria-hidden="true">${svg}<path class="drop" d="M716.370 348.500V456.800" stroke="#6F9BCF" stroke-width="0.4305"/><path class="way" d="${way}"/><circle class="you" cx="${c[0]}" cy="${c[1]+4}" r="9" stroke="#C22A67" stroke-width=".738"/></svg>
-  ${order.map(r=>{const R=ROOMS[r];const tag=innerWidth<=700?'span':'button';return`<${tag} class="pin" ${tag==='span'?'aria-hidden="true"':''} data-room="${r}" aria-label="Show the ${R.name} room, ${R.room}" style="left:${(R.pin[0]-vb[0])/vb[2]*100}%;top:${(R.pin[1]+4-vb[1])/vb[3]*100}%"><img src="${P[R.face].face}" alt=""></${tag}>`}).join('')}</div>
+  ${order.map(r=>{const R=ROOMS[r];const tag=innerWidth<=700?'span':'button';return`<${tag} class="pin" ${tag==='span'?'aria-hidden="true"':''} data-room="${r}" aria-label="Show the ${R.name} room, ${R.room}" style="left:${(R.pin[0]-vb[0])/vb[2]*100}%;top:${(R.pin[1]+4-vb[1])/vb[3]*100}%"><img src="${raw(P[R.face].face)}" alt=""></${tag}>`}).join('')}</div>
   <div><h1>${head('Room by','Room by room',1.6)}</h1><p style="margin:24px 0">Follow the dashed line from the living room up to the loft. ${seen.size?`You have met ${seen.size} of 8.`:'There are eight artworks to meet.'}</p>
   <div class="row"><a class="btn main" href="#/piece/${now.n}">${!cur?'Walk again':seen.size?`Continue to ${pad(now.n)}`:'Start at 01'}</a>${seen.size?'<button class="btn" id="over">Start over</button>':''}</div>
   <div class="stops">${order.map(r=>`<section id="room-${r}"><h2>${ROOMS[r].name} <small>${ROOMS[r].room}</small></h2>${P.filter(p=>p.room===r).map(p=>`<a class="stop ${cur&&p.n===now.n?'now':''}" href="#/piece/${p.n}"><b>${pad(p.n)}</b><span>${esc(p.title)}<br><i>${esc(p.label[0][1])}</i></span>${seen.has(p.n)?'<span class="seen">Met</span>':cur&&p.n===now.n?'<span>Next</span>':'<span></span>'}</a>`).join('')}</section>`).join('')}</div></div></div>`,folio('R'));
@@ -129,7 +130,7 @@ function rooms(){
 /* ---------- works ---------- */
 function works(){
   wash(1);
-  main.innerHTML=sheet(`<div class="pad"><h1 class="sr">Artworks</h1><div class="works">${P.map(p=>`<a class="work" href="#/piece/${p.n}"><div class="crop"><img src="${p.art}" width="${p.w}" height="${p.h}" alt=""><img class="peek" src="${p.face}" alt=""></div>${small(p.n)}<p class="meta">${esc(p.label[0][1])}, ${p.label[1][1]}<br>${ROOMS[p.room].name} · ${ROOMS[p.room].room}</p></a>`).join('')}</div></div>`,folio('A'));
+  main.innerHTML=sheet(`<div class="pad"><h1 class="sr">Artworks</h1><div class="works">${P.map(p=>`<a class="work" href="#/piece/${p.n}"><div class="crop"><img src="${p.art}" width="${p.w}" height="${p.h}" alt=""><img class="peek" src="${raw(p.face)}" alt=""></div>${small(p.n)}<p class="meta">${esc(p.label[0][1])}, ${p.label[1][1]}<br>${ROOMS[p.room].name} · ${ROOMS[p.room].room}</p></a>`).join('')}</div></div>`,folio('A'));
 }
 /* ---------- visit ---------- */
 function visit(){
@@ -152,7 +153,7 @@ function piece(n){
   const prev=P[n-2],next=P[n],R=ROOMS[p.room],what=n===2?'box':R.name.toLowerCase();
   const line=q=>`${pad(q.n)} ${ROOMS[q.room].name}`;
   const k=Math.min(1.75,(innerWidth-2*(innerWidth<900?16:24)-48)/p.dough.vb[2]);
-  main.innerHTML=sheet(`<article class="pad piece"><div class="artcol"><div style="width:100%;max-width:${Math.round(Math.min(620,620*p.w/p.h+40))}px"><button class="artbtn" aria-label="Wear the ${what}’s face. Opens the camera."><span class="crop" style="display:block"><span class="pic" style="display:block"><img src="${p.art}" width="${p.w}" height="${p.h}" alt="${esc(p.title)} by ${esc(p.label[0][1])}"><span class="cutw" style="left:${p.at[0]*100}%;top:${p.at[1]*100}%;width:${p.at[2]*100}%;height:${p.at[3]*100}%;--f:url('${p.face}')"><span class="hole"></span><img src="${p.face}" alt=""></span></span></span><span class="hint">Tap the picture to wear the ${what==='box'?'tiger box':what+'’s face'}</span></button></div></div>
+  main.innerHTML=sheet(`<article class="pad piece"><div class="artcol"><div style="width:100%;max-width:${Math.round(Math.min(620,620*p.w/p.h+40))}px"><button class="artbtn" aria-label="Wear the ${what}’s face. Opens the camera."><span class="crop" style="display:block"><span class="pic" style="display:block"><img src="${p.art}" width="${p.w}" height="${p.h}" alt="${esc(p.title)} by ${esc(p.label[0][1])}"><span class="cutw" style="left:${p.at[0]*100}%;top:${p.at[1]*100}%;width:${p.at[2]*100}%;height:${p.at[3]*100}%;--f:url('${raw(p.face)}')"><span class="hole"></span><img src="${raw(p.face)}" alt=""></span></span></span><span class="hint">Tap the picture to wear the ${what==='box'?'tiger box':what+'’s face'}</span></button></div></div>
   <div><h1>${dough(p.dough,p.title,k)}</h1><dl>${p.label.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
   <section class="player" aria-label="Listen to the story"><button class="play" aria-label="Play the story">${PLAY}</button><div class="lab"><span>Listen</span><span class="time">0:00</span></div><input type="range" min="0" max="1000" value="0" aria-label="Story position"><p class="note" hidden></p></section>
   <p class="story">${parts.map(s=>`<span>${cjk(esc(s.trim()))}</span> `).join('')}</p>
@@ -182,7 +183,7 @@ async function openCam(p){
   const b=im.getBoundingClientRect(),vis=b.bottom>0&&b.top<innerHeight;
   const camP=import('./camera.js');
   if(!calm.matches&&vis){
-    const f=document.createElement('img');f.src=p.face;f.alt='';f.className='flyer';Object.assign(f.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px'});document.body.append(f);
+    const f=document.createElement('img');f.src=raw(p.face);f.alt='';f.className='flyer';Object.assign(f.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px'});document.body.append(f);
     hole.style.opacity=1;im.style.visibility='hidden';f.getBoundingClientRect();
     const s=Math.min(innerWidth*.6,innerHeight*.5),q=p.fw/p.fh,W=q>1?s:s*q,H=W/q;
     requestAnimationFrame(()=>Object.assign(f.style,{left:(innerWidth-W)/2+'px',top:(innerHeight-H)/2+'px',width:W+'px',height:H+'px'}));
