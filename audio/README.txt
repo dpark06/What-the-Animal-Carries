@@ -1,3 +1,2 @@
-Put your recordings here, named:
-piece-1.mp3, piece-2.mp3 ... piece-8.mp3   (m4a or wav also work)
+piece-1.m4a ... piece-8.m4a are the cleaned story recordings (from "Voice Recordings", numbered in artwork order).
 The website finds each one by itself.
