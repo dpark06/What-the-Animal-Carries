@@ -125,7 +125,7 @@ body.opening{overflow:hidden}
 .piece{display:grid;gap:var(--s5)}
 .piece h1{margin-bottom:var(--s4)}.piece h1 svg{width:auto}
 .artcol{display:flex;justify-content:center}
-.artbtn{position:relative;display:block;width:100%;max-width:var(--mw)}
+.artbtn{position:relative;display:block;width:100%;max-width:var(--mw)}.artbtn:focus-visible{outline:none}
 .artbtn .crop{background:var(--glass)}.artbtn .pic{position:relative}.artbtn .pic>img{width:100%;height:auto}
 .cutw{position:absolute;pointer-events:none}.cutw>*{position:absolute;inset:0;width:100%;height:100%}
 .hole{background:#fff;opacity:0;-webkit-mask:var(--f) center/100% 100%;mask:var(--f) center/100% 100%}
