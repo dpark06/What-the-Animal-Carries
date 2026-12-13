@@ -15,6 +15,7 @@ const pad=n=>String(n).padStart(2,'0');
 const dough=(t,label,k=1.5)=>`<svg class="dough" viewBox="${t.vb.join(' ')}" width="${(t.vb[2]*k).toFixed()}" height="${(t.vb[3]*k).toFixed()}" fill="none" role="img" aria-label="${esc(label)}">${t.s}</svg>`;
 const head=(start,label,k)=>{const key=Object.keys(D.heads).find(h=>h.startsWith(start));return dough(D.heads[key],label,k)};
 const small=n=>{const key=Object.keys(D.heads).find(h=>h.startsWith(n+'  '));const t=D.heads[key];return dough(t,P[n-1].title,1.1)};
+const cjk=s=>s.replace(/[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]+/g,m=>`<span class="cjk${[...m].length===1?' solo':''}" lang="zh">${m}</span>`);
 const folio=(n)=>`<div class="folio">${/\d/.test(n)?`<b>${n}</b>`:''}<span>What the Animal Carries</span></div>`;
 const sheet=(html,f)=>`<div class="sheet page"><div class="in">${html}${f||''}</div></div>`;
 const washes=[['#F3E2A0','#F0B5CD','#B9D6F2','#D9CCF5'],['#F5C9DA','#F3E2A0','#D9CCF5','#F0B5CD'],['#B9D6F2','#F0B5CD','#F3E2A0','#D9CCF5'],['#F3E2A0','#D9CCF5','#F0B5CD','#B9D6F2'],['#D9CCF5','#B9D6F2','#F3E2A0','#F0B5CD']];
@@ -154,14 +155,14 @@ function piece(n){
   main.innerHTML=sheet(`<article class="pad piece"><div class="artcol"><div style="width:100%;max-width:${Math.round(Math.min(620,620*p.w/p.h+40))}px"><button class="artbtn" aria-label="Wear the ${what}’s face. Opens the camera."><span class="crop" style="display:block"><span class="pic" style="display:block"><img src="${p.art}" width="${p.w}" height="${p.h}" alt="${esc(p.title)} by ${esc(p.label[0][1])}"><span class="cutw" style="left:${p.at[0]*100}%;top:${p.at[1]*100}%;width:${p.at[2]*100}%;height:${p.at[3]*100}%;--f:url('${p.face}')"><span class="hole"></span><img src="${p.face}" alt=""></span></span></span><span class="hint">Tap the picture to wear the ${what==='box'?'tiger box':what+'’s face'}</span></button></div></div>
   <div><h1>${dough(p.dough,p.title,k)}</h1><dl>${p.label.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
   <section class="player" aria-label="Listen to the story"><button class="play" aria-label="Play the story">${PLAY}</button><div class="lab"><span>Listen</span><span class="time">0:00</span></div><input type="range" min="0" max="1000" value="0" aria-label="Story position"><p class="note" hidden></p></section>
-  <p class="story">${parts.map(s=>`<span>${esc(s.trim())}</span> `).join('')}</p>
+  <p class="story">${parts.map(s=>`<span>${cjk(esc(s.trim()))}</span> `).join('')}</p>
   <div class="row" style="margin-top:32px"><button class="btn main wear">Wear the ${what==='box'?'tiger box':what+'’s face'}</button></div>
   <nav class="next" aria-label="Walk">${prev?`<a href="#/piece/${prev.n}"><small>Back</small>${line(prev)}</a>`:`<a href="#/rooms"><small>Back</small>Rooms</a>`}${next?`<a href="#/piece/${next.n}"><small>${next.room===p.room?'Next in this room':'Next, walk to the '+ROOMS[next.room].room}</small>${line(next)}</a>`:`<a href="#/rooms"><small>You met all eight</small>See the rooms</a>`}</nav>
   </div></article>`,folio(pad(n)))+`<div class="dock"><button class="l">Listen</button><button class="f wear">Wear face</button><a href="${next?'#/piece/'+next.n:'#/rooms'}">${next?'Next '+pad(next.n):'Finish'}</a></div>`;
   document.title=p.title+' · What the Animal Carries';
   main.querySelectorAll('.wear,.artbtn').forEach(b=>b.onclick=()=>openCam(p));
   // sound
-  const pb=main.querySelector('.play'),rg=main.querySelector('input'),tm=main.querySelector('.time'),note=main.querySelector('.note'),spans=[...main.querySelectorAll('.story span')],dk=main.querySelector('.dock .l');
+  const pb=main.querySelector('.play'),rg=main.querySelector('input'),tm=main.querySelector('.time'),note=main.querySelector('.note'),spans=[...main.querySelectorAll('.story > span')],dk=main.querySelector('.dock .l');
   const ends=[];parts.reduce((a,s)=>(ends.push((a+s.length)/len),a+s.length),0);
   let audio=null,t=0,dur=len/13,on=false,raf=0,lastT=0,gone=false;
   const draw=()=>{const f=Math.min(1,t/dur);rg.value=Math.round(f*1000);rg.style.setProperty('--p',f*100+'%');tm.textContent=`${clock(t)} / ${clock(dur)}`;rg.setAttribute('aria-valuetext',clock(t)+' of '+clock(dur));const k=ends.findIndex(e=>f<e);spans.forEach((s,i)=>s.classList.toggle('on',(on||t>0)&&f<1&&i===k))};
